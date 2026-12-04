@@ -45,8 +45,8 @@ En plus de ce qui est inclus dans Anaconda, ce cours nécessitera les bibliothè
 ```{code-cell} ipython3
 :tags: [hide-output]
 
-!pip install --upgrade wbgapi
-!pip install --upgrade yfinance
+!pip install wbgapi
+!pip install yfinance
 ```
 
 ## Vue d'ensemble
@@ -166,7 +166,7 @@ Regardons un exemple qui lit des données à partir du fichier CSV `test_pwt.csv
 Le jeu de données contient les indicateurs suivants
 
 | Nom de la variable | Description |
-| :- : | :- : |
+| :-: | :-: |
 | POP | Population (en milliers) |
 | XRAT | Taux de change par rapport au dollar américain |                     
 | tcgdp | PIB total converti en PPA (en millions de dollars internationaux) |
