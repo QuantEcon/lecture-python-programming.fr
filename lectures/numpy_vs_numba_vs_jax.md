@@ -464,7 +464,10 @@ Nous appliquerons une `lax.fori_loop`, qui est une version d'une boucle for pouv
 ```{code-cell} ipython3
 cpu = jax.devices("cpu")[0]
 
-@partial(jax.jit, static_argnames=("n",), device=cpu)
+# Épingler l'entrée au CPU, ce qui y maintient l'ensemble du calcul
+x0_cpu = jax.device_put(0.1, cpu)
+
+@partial(jax.jit, static_argnames=("n",))
 def qm_jax_fori(x0, n, α=4.0):
 
     x = jnp.empty(n + 1).at[0].set(x0)
@@ -478,7 +481,7 @@ def qm_jax_fori(x0, n, α=4.0):
 ```
 
 * Nous maintenons `n` statique car il affecte la taille du tableau et donc JAX veut se spécialiser sur sa valeur dans le code compilé.
-* Nous épinglons au CPU via `device=cpu` car cette charge de travail séquentielle se compose de nombreuses petites opérations, laissant peu d'opportunités pour le parallélisme GPU.
+* Nous épinglons l'entrée au CPU avec `jax.device_put` (ce qui maintient l'ensemble du calcul sur le CPU) car cette charge de travail séquentielle se compose de nombreuses petites opérations, laissant peu d'opportunités pour le parallélisme GPU.
 
 Important : bien que `at[t].set` semble créer un nouveau tableau à chaque étape, à l'intérieur d'une fonction compilée en JIT, le compilateur détecte que l'ancien tableau n'est plus nécessaire et effectue la mise à jour sur place !
 
@@ -487,7 +490,7 @@ Mesurons le temps avec les mêmes paramètres :
 ```{code-cell} ipython3
 with qe.Timer():
     # Première exécution
-    x_jax = qm_jax_fori(0.1, n)
+    x_jax = qm_jax_fori(x0_cpu, n)
     # Maintenir l'interpréteur
     x_jax.block_until_ready()
 ```
@@ -497,7 +500,7 @@ Exécutons-le à nouveau pour éliminer le surcoût de compilation :
 ```{code-cell} ipython3
 with qe.Timer():
     # Deuxième exécution
-    x_jax = qm_jax_fori(0.1, n)
+    x_jax = qm_jax_fori(x0_cpu, n)
     # Maintenir l'interpréteur
     x_jax.block_until_ready()
 ```
@@ -512,7 +515,7 @@ Cette alternative est sans doute plus conforme à l'approche fonctionnelle de JA
 
 
 ```{code-cell} ipython3
-@partial(jax.jit, static_argnames=("n",), device=cpu)
+@partial(jax.jit, static_argnames=("n",))
 def qm_jax_scan(x0, n, α=4.0):
     def update(x, t):
         x_new = α * x * (1 - x)
@@ -529,7 +532,7 @@ Mesurons le temps avec les mêmes paramètres :
 ```{code-cell} ipython3
 with qe.Timer():
     # Première exécution
-    x_jax = qm_jax_scan(0.1, n)
+    x_jax = qm_jax_scan(x0_cpu, n)
     # Maintenir l'interpréteur
     x_jax.block_until_ready()
 ```
@@ -539,7 +542,7 @@ Exécutons-le à nouveau pour éliminer le surcoût de compilation :
 ```{code-cell} ipython3
 with qe.Timer():
     # Deuxième exécution
-    x_jax = qm_jax_scan(0.1, n)
+    x_jax = qm_jax_scan(x0_cpu, n)
     # Maintenir l'interpréteur
     x_jax.block_until_ready()
 ```

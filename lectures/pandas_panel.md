@@ -157,14 +157,14 @@ tout au long de ce cours pour remodeler notre dataframe dans le format dont nous
 l'index des lignes (`.unstack()` fonctionne dans la direction opposée — essayez-le)
 
 ```{code-cell} ipython3
-realwage.stack(future_stack=True).head()
+realwage.stack().head()
 ```
 
 Nous pouvons également passer un argument pour sélectionner le niveau que nous aimerions
 empiler
 
 ```{code-cell} ipython3
-realwage.stack(level='Country', future_stack=True).head()  # future_stack=True est requis jusqu'à pandas>3.0
+realwage.stack(level='Country').head()
 ```
 
 L'utilisation d'un `DatetimeIndex` facilite la sélection d'une période temporelle
@@ -174,7 +174,7 @@ Sélectionner une année et empiler les deux niveaux inférieurs du
 `MultiIndex` crée une coupe transversale de nos données de panel
 
 ```{code-cell} ipython3
-realwage.loc['2015'].stack(level=(1, 2), future_stack=True).transpose().head() # future_stack=True est requis jusqu'à pandas>3.0
+realwage.loc['2015'].stack(level=(1, 2)).transpose().head()
 ```
 
 Pour le reste du cours, nous travaillerons avec un dataframe des salaires minimums
@@ -407,7 +407,7 @@ plt.show()
 Nous pouvons également spécifier un niveau du `MultiIndex` (dans l'axe des colonnes)
 sur lequel agréger.
 
-Dans le cas de `groupby`, nous devons utiliser `.T` pour transposer les colonnes en lignes car `pandas` a déprécié l'utilisation de `axis=1` dans la méthode `groupby`.
+Dans le cas de `groupby`, nous devons utiliser `.T` pour transposer les colonnes en lignes, car `pandas` ne prend plus en charge `axis=1` dans la méthode `groupby`.
 
 ```{code-cell} ipython3
 merged.T.groupby(level='Continent').mean().head()
@@ -438,7 +438,7 @@ plt.show()
 statistiques descriptives courantes
 
 ```{code-cell} ipython3
-merged.stack(future_stack=True).describe()
+merged.stack().describe()
 ```
 
 Il s'agit d'une manière simplifiée d'utiliser `groupby`.
